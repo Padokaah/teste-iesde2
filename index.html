@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IESDE — Nossos Materiais</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-navy: #031538;
+      --accent-magenta: #e6005c;
+      --accent-cyan: #00b8ff;
+      --accent-green: #8cd629;
+      --text-light: #f4f7fc;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-navy);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-light);
+      user-select: none;
+    }
+
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: block;
+    }
+
+    /* Camada de Interface (Wireframe) */
+    .ui-layer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem 3.5rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #ffffff;
+    }
+
+    .menu-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      padding: 0.65rem 1.4rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.25s ease;
+    }
+
+    .menu-btn:hover {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      color: var(--bg-navy);
+    }
+
+    .hero-title {
+      text-align: center;
+      margin-top: 1.5vh;
+    }
+
+    .hero-title h1 {
+      font-size: clamp(2rem, 4.2vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 30%, #a8c0e8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-title p {
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      color: rgba(244, 247, 252, 0.65);
+      letter-spacing: 0.04em;
+    }
+
+    /* Card flutuante ao clicar em um livro */
+    .book-info {
+      align-self: center;
+      background: rgba(3, 21, 56, 0.82);
+      border: 1px solid rgba(0, 184, 255, 0.35);
+      backdrop-filter: blur(12px);
+      padding: 1rem 2rem;
+      border-radius: 16px;
+      text-align: center;
+      pointer-events: auto;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .book-info span {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+
+    .book-info h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .book-info small {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* Faixas de apoio da identidade visual na base */
+    .brand-stripes {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stripe { height: 5px; width: 100%; }
+    .stripe.magenta { background: var(--accent-magenta); }
+    .stripe.cyan { background: var(--accent-cyan); }
+    .stripe.green { background: var(--accent-green); }
+  </style>
+
+  <!-- Import Map para Three.js -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <canvas id="webgl-canvas"></canvas>
+
+  <div class="ui-layer">
+    <div>
+      <header>
+        <div class="logo">IESDE</div>
+        <button class="menu-btn" onclick="alert('Abrir drawer de navegação / categorias')">MENU</button>
+      </header>
+      <div class="hero-title">
+        <h1>Nossos Materiais</h1>
+        <p>Passe o cursor e clique nos volumes para explorar o acervo</p>
+      </div>
+    </div>
+
+    <div class="book-info" id="book-card">
+      <h2><span id="dot-color" style="background: #00b8ff;"></span><span id="book-title">Coleção Ensino Superior</span></h2>
+      <small id="book-desc">Clique nos livros laterais para alternar o destaque</small>
+    </div>
+  </div>
+
+  <div class="brand-stripes">
+    <div class="stripe magenta"></div>
+    <div class="stripe cyan"></div>
+    <div class="stripe green"></div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // CAMINHO DO SEU ARQUIVO GLB
+    const GLB_PATH = './livro.glb';
+
+    // Dados dos 3 livros em leque
+    const BOOKS_DATA = [
+      { title: 'Educação Básica & EJA', desc: 'Materiais didáticos impressos e digitais integrados', color: '#e6005c' },
+      { title: 'Coleção Ensino Superior', desc: 'Obras acadêmicas e trilhas de aprendizagem IESDE', color: '#00b8ff' },
+      { title: 'Formação Continuada & Pós', desc: 'Conteúdos atualizados para especialização profissional', color: '#8cd629' }
+    ];
+
+    // 1. Setup Cena, Câmera e Renderizador
+    const canvas = document.getElementById('webgl-canvas');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#031538');
+    scene.fog = new THREE.FogExp2('#031538', 0.14);
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 1.35, 2.2);
+    camera.lookAt(0, -0.05, 0);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    // 2. Iluminação com as cores de apoio
+    const ambientLight = new THREE.AmbientLight('#8ab4f8', 0.8);
+    scene.add(ambientLight);
+
+    const mainLight = new THREE.DirectionalLight('#ffffff', 2.0);
+    mainLight.position.set(1.5, 4, 2.5);
+    scene.add(mainLight);
+
+    // Luzes de recorte (Rim Lights) magenta e ciano estilo Igloo
+    const cyanRim = new THREE.PointLight('#00b8ff', 3.5, 6);
+    cyanRim.position.set(-1.8, 1.2, -1.2);
+    scene.add(cyanRim);
+
+    const magentaRim = new THREE.PointLight('#e6005c', 3.5, 6);
+    magentaRim.position.set(1.8, 1.2, -1.2);
+    scene.add(magentaRim);
+
+    // 3. Partículas Orgânicas no Fundo (Pontinhos)
+    const particleCount = 420;
+    const positions = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+    const scales = new Float32Array(particleCount);
+
+    const palette = [
+      new THREE.Color('#00b8ff'),
+      new THREE.Color('#e6005c'),
+      new THREE.Color('#8cd629'),
+      new THREE.Color('#ffffff')
+    ];
+
+    for (let i = 0; i < particleCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 7.5;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 4.5;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 5.0 - 1.2;
+
+      const c = palette[Math.floor(Math.random() * palette.length)];
+      colors[i * 3] = c.r;
+      colors[i * 3 + 1] = c.g;
+      colors[i * 3 + 2] = c.b;
+      scales[i] = Math.random();
+    }
+
+    const particlesGeo = new THREE.BufferGeometry();
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particlesGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    // Textura circular suave gerada via Canvas para os pontinhos
+    const dotCanvas = document.createElement('canvas');
+    dotCanvas.width = 32;
+    dotCanvas.height = 32;
+    const ctx = dotCanvas.getContext('2d');
+    const grad = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.5, 'rgba(255,255,255,0.6)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 32, 32);
+    const dotTexture = new THREE.CanvasTexture(dotCanvas);
+
+    const particlesMat = new THREE.PointsMaterial({
+      size: 0.055,
+      map: dotTexture,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.75,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+
+    const particles = new THREE.Points(particlesGeo, particlesMat);
+    scene.add(particles);
+
+    // 4. Carregamento e Disposição em Leque do GLB
+    const fanGroup = new THREE.Group();
+    scene.add(fanGroup);
+
+    const bookInstances = [];
+    const animatedLeaves = [];
+    let activeIndex = 1; // Livro central começa selecionado
+
+    // Layouts: [Esquerda, Centro, Direita]
+    const baseTransforms = [
+      { pos: new THREE.Vector3(-0.62, -0.08, -0.25), rotY: 0.38, rotZ: 0.14, scale: 1.55 },
+      { pos: new THREE.Vector3(0.0, 0.04, 0.12),    rotY: 0.0,  rotZ: 0.0,  scale: 1.85 },
+      { pos: new THREE.Vector3(0.62, -0.08, -0.25),  rotY: -0.38, rotZ: -0.14, scale: 1.55 }
+    ];
+
+    const loader = new GLTFLoader();
+    loader.load(
+      GLB_PATH,
+      (gltf) => {
+        const original = gltf.scene;
+
+        // O seu GLB tem translation X = 0.28 no Livro_Aberto_Root.
+        // Vamos zerar esse offset para centralizar o pivô perfeitamente:
+        const rootNode = original.getObjectByName('Livro_Aberto_Root');
+        if (rootNode) {
+          rootNode.position.set(0, 0, 0);
+          rootNode.rotation.set(0, 0, 0);
+        }
+
+        for (let i = 0; i < 3; i++) {
+          const clone = original.clone(true);
+          const wrapper = new THREE.Group();
+          wrapper.add(clone);
+
+          // Guarda referência para raycaster (clique/hover)
+          wrapper.userData = { index: i };
+          clone.traverse((child) => {
+            if (child.isMesh) {
+              child.userData.bookIndex = i;
+              // Clona material para poder destacar individualmente
+              child.material = child.material.clone();
+            }
+          });
+
+          // Captura as folhas do seu GLB para animar suavemente
+          const folha1 = clone.getObjectByName('Folha_Animada_1');
+          const folha2 = clone.getObjectByName('Folha_Animada_2');
+          if (folha1 && folha2) {
+            animatedLeaves.push({ folha1, folha2, phase: i * 1.4 });
+          }
+
+          wrapper.position.copy(baseTransforms[i].pos);
+          wrapper.rotation.set(0.25, baseTransforms[i].rotY, baseTransforms[i].rotZ);
+          wrapper.scale.setScalar(baseTransforms[i].scale);
+
+          fanGroup.add(wrapper);
+          bookInstances.push(wrapper);
+        }
+      },
+      undefined,
+      (error) => {
+        console.error('Erro ao carregar o GLB. Verifique o nome do arquivo:', error);
+      }
+    );
+
+    // 5. Interatividade (Mouse Parallax + Clique nos Livros)
+    const mouse = new THREE.Vector2();
+    const targetMouse = new THREE.Vector2();
+    const raycaster = new THREE.Raycaster();
+
+    window.addEventListener('pointermove', (e) => {
+      targetMouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      targetMouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      // Cursor pointer ao passar sobre os livros
+      raycaster.setFromCamera(targetMouse, camera);
+      const intersects = raycaster.intersectObjects(fanGroup.children, true);
+      document.body.style.cursor = intersects.length > 0 ? 'pointer' : 'default';
+    });
+
+    window.addEventListener('click', (e) => {
+      const clickMouse = new THREE.Vector2(
+        (e.clientX / window.innerWidth) * 2 - 1,
+        -(e.clientY / window.innerHeight) * 2 + 1
+      );
+      raycaster.setFromCamera(clickMouse, camera);
+      const intersects = raycaster.intersectObjects(fanGroup.children, true);
+
+      if (intersects.length > 0) {
+        const hitIndex = intersects[0].object.userData.bookIndex;
+        if (hitIndex !== undefined) {
+          selectBook(hitIndex);
+        }
+      }
+    });
+
+    function selectBook(index) {
+      activeIndex = index;
+      const data = BOOKS_DATA[index];
+      document.getElementById('book-title').textContent = data.title;
+      document.getElementById('book-desc').textContent = data.desc;
+      document.getElementById('dot-color').style.background = data.color;
+      document.getElementById('book-card').style.borderColor = data.color;
+    }
+
+    // 6. Loop de Animação
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      // Suaviza movimento do mouse
+      mouse.lerp(targetMouse, 0.06);
+
+      // Parallax no conjunto de livros
+      fanGroup.rotation.y = mouse.x * 0.22;
+      fanGroup.rotation.x = -mouse.y * 0.14;
+
+      // Movimento orgânico das partículas no fundo
+      particles.rotation.y = elapsed * 0.03 + mouse.x * 0.08;
+      particles.rotation.x = Math.sin(elapsed * 0.15) * 0.05 + mouse.y * 0.05;
+
+      // Animação individual de cada livro (flutuação + destaque do selecionado)
+      bookInstances.forEach((book, i) => {
+        const isSelected = i === activeIndex;
+        const base = baseTransforms[i];
+
+        const targetY = (isSelected ? 0.14 : base.pos.y) + Math.sin(elapsed * 1.8 + i) * 0.025;
+        const targetZ = isSelected ? 0.32 : base.pos.z;
+        const targetScale = isSelected ? 1.95 : base.scale;
+        const targetRotY = isSelected ? 0 : base.rotY;
+        const targetRotZ = isSelected ? 0 : base.rotZ;
+
+        book.position.y += (targetY - book.position.y) * 0.08;
+        book.position.z += (targetZ - book.position.z) * 0.08;
+        book.rotation.y += (targetRotY - book.rotation.y) * 0.08;
+        book.rotation.z += (targetRotZ - book.rotation.z) * 0.08;
+
+        const currentScale = book.scale.x;
+        const nextScale = currentScale + (targetScale - currentScale) * 0.08;
+        book.scale.setScalar(nextScale);
+      });
+
+      // Anima as folhas internas do seu GLB (Folha_Animada_1 e Folha_Animada_2)
+      animatedLeaves.forEach(({ folha1, folha2, phase }) => {
+        folha1.rotation.z = Math.sin(elapsed * 2.2 + phase) * 0.18 + 0.15;
+        folha2.rotation.z = Math.sin(elapsed * 2.2 + phase - 0.5) * 0.12 + 0.08;
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
