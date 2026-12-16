@@ -37,6 +37,7 @@
       inset: 0;
       z-index: 1;
       display: block;
+      touch-action: none;
     }
 
     .ui-layer {
@@ -110,6 +111,33 @@
       border-radius: 999px;
       border: 1px solid rgba(11, 31, 68, 0.15);
       display: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .ui-layer {
+        padding: 1.25rem 1.4rem;
+      }
+
+      .logo {
+        font-size: 1.2rem;
+      }
+
+      .menu-btn {
+        padding: 0.55rem 1.1rem;
+        font-size: 0.72rem;
+      }
+
+      .hero-title {
+        margin-top: 2vh;
+        padding: 0 0.5rem;
+      }
+
+      .hero-title h1 {
+        font-size: clamp(1.45rem, 6.2vw, 2.2rem);
+        letter-spacing: 0.04em;
+      }
     }
   </style>
 
@@ -160,7 +188,7 @@
     const canvas = document.getElementById('webgl-canvas');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#f5f7fb');
-    scene.fog = new THREE.Fog('#f5f7fb', 3.5, 9.5);
+    scene.fog = new THREE.Fog('#f5f7fb', 3.8, 10.5);
 
     const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 50);
     camera.position.set(0, 0, 2.35);
@@ -189,8 +217,9 @@
 
     // Pontinhos sutis estilo IA (grade orgânica em profundidade)
     const cols = 36;
-    const rows = 22;
+    const rows = 24;
     const totalDots = cols * rows;
+    const normCoords = new Float32Array(totalDots * 2);
     const basePos = new Float32Array(totalDots * 3);
     const livePos = new Float32Array(totalDots * 3);
     const dotColors = new Float32Array(totalDots * 3);
@@ -206,19 +235,9 @@
         const u = (c / (cols - 1)) - 0.5;
         const v = (r / (rows - 1)) - 0.5;
 
-        const x = u * 6.2;
-        const y = v * 3.8;
-        const z = -1.2 - Math.abs(u * v) * 2.2;
+        normCoords[idx * 2] = u;
+        normCoords[idx * 2 + 1] = v;
 
-        basePos[idx * 3] = x;
-        basePos[idx * 3 + 1] = y;
-        basePos[idx * 3 + 2] = z;
-
-        livePos[idx * 3] = x;
-        livePos[idx * 3 + 1] = y;
-        livePos[idx * 3 + 2] = z;
-
-        // Maioria discreta em tom azul-acinzentado; poucos pontos com cor de apoio
         const pick = Math.random();
         const col = pick > 0.94 ? cMagenta : pick > 0.88 ? cCyan : pick > 0.83 ? cGreen : cNavy;
         dotColors[idx * 3] = col.r;
@@ -227,6 +246,30 @@
         idx++;
       }
     }
+
+    function updateDotsGrid() {
+      const isMobile = window.innerWidth < 768;
+      const spreadX = isMobile ? 4.2 : 6.4;
+      const spreadY = isMobile ? 5.2 : 3.9;
+
+      for (let i = 0; i < totalDots; i++) {
+        const u = normCoords[i * 2];
+        const v = normCoords[i * 2 + 1];
+        const x = u * spreadX;
+        const y = v * spreadY;
+        const z = -1.25 - Math.abs(u * v) * 2.2;
+
+        basePos[i * 3] = x;
+        basePos[i * 3 + 1] = y;
+        basePos[i * 3 + 2] = z;
+
+        livePos[i * 3] = x;
+        livePos[i * 3 + 1] = y;
+        livePos[i * 3 + 2] = z;
+      }
+    }
+
+    updateDotsGrid();
 
     const dotsGeo = new THREE.BufferGeometry();
     dotsGeo.setAttribute('position', new THREE.BufferAttribute(livePos, 3));
@@ -256,20 +299,47 @@
 
     // 3 Livros unitários em leque, de pé e bem separados
     const fanGroup = new THREE.Group();
-    fanGroup.position.set(0, -0.1, 0);
     scene.add(fanGroup);
 
     const bookInstances = [];
     const animatedLeaves = [];
     let activeIndex = 1;
 
-    // Em glTF, o modelo aberto fica deitado no plano XZ;
-    // rotacionar X em ~1.15 rad deixa o livro "de pé" inclinado de frente para a câmera.
-    const layouts = [
+    const DESKTOP_LAYOUTS = [
       { x: -0.78, y: -0.10, z: -0.15, tiltX: 1.12, rotY: 0.25, rotZ: 0.24, scale: 1.55 },
       { x:  0.00, y:  0.02, z:  0.15, tiltX: 1.18, rotY: 0.00, rotZ: 0.00, scale: 1.75 },
       { x:  0.78, y: -0.10, z: -0.15, tiltX: 1.12, rotY: -0.25, rotZ: -0.24, scale: 1.55 }
     ];
+
+    const MOBILE_LAYOUTS = [
+      { x: -0.46, y: -0.12, z: -0.15, tiltX: 1.12, rotY: 0.22, rotZ: 0.20, scale: 1.18 },
+      { x:  0.00, y:  0.00, z:  0.15, tiltX: 1.18, rotY: 0.00, rotZ: 0.00, scale: 1.35 },
+      { x:  0.46, y: -0.12, z: -0.15, tiltX: 1.12, rotY: -0.22, rotZ: -0.20, scale: 1.18 }
+    ];
+
+    let activeLayouts = DESKTOP_LAYOUTS;
+
+    function applyResponsiveLayout() {
+      const isMobile = window.innerWidth < 768;
+      activeLayouts = isMobile ? MOBILE_LAYOUTS : DESKTOP_LAYOUTS;
+
+      camera.fov = isMobile ? 42 : 38;
+      camera.position.set(0, 0, isMobile ? 3.15 : 2.35);
+      camera.lookAt(0, isMobile ? -0.04 : -0.08, 0);
+      camera.updateProjectionMatrix();
+
+      fanGroup.position.set(0, isMobile ? -0.04 : -0.10, 0);
+
+      bookInstances.forEach((book, i) => {
+        const cfg = activeLayouts[i];
+        book.position.set(cfg.x, cfg.y, cfg.z);
+        book.rotation.set(cfg.tiltX, cfg.rotY, cfg.rotZ);
+        book.scale.setScalar(cfg.scale);
+      });
+
+      updateDotsGrid();
+      dotsGeo.attributes.position.needsUpdate = true;
+    }
 
     const loader = new GLTFLoader();
 
@@ -290,7 +360,6 @@
             child.userData.bookIndex = i;
             if (child.material) {
               child.material = child.material.clone();
-              // Sombra suave / tom editorial limpo
               child.material.roughness = 0.72;
             }
           }
@@ -302,7 +371,7 @@
           animatedLeaves.push({ folha1, folha2, phase: i * 1.3 });
         }
 
-        const cfg = layouts[i];
+        const cfg = activeLayouts[i];
         wrapper.position.set(cfg.x, cfg.y, cfg.z);
         wrapper.rotation.set(cfg.tiltX, cfg.rotY, cfg.rotZ);
         wrapper.scale.setScalar(cfg.scale);
@@ -310,6 +379,8 @@
         fanGroup.add(wrapper);
         bookInstances.push(wrapper);
       }
+
+      applyResponsiveLayout();
     }
 
     function loadBook(idxPath = 0) {
@@ -330,21 +401,26 @@
 
     loadBook();
 
-    // Interatividade com mouse e clique
+    // Interatividade com mouse e toque/clique
     const mouse = new THREE.Vector2();
     const targetMouse = new THREE.Vector2();
     const raycaster = new THREE.Raycaster();
 
+    function updatePointerFromClient(clientX, clientY) {
+      targetMouse.x = (clientX / window.innerWidth) * 2 - 1;
+      targetMouse.y = -(clientY / window.innerHeight) * 2 + 1;
+    }
+
     window.addEventListener('pointermove', (e) => {
-      targetMouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-      targetMouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      updatePointerFromClient(e.clientX, e.clientY);
 
       raycaster.setFromCamera(targetMouse, camera);
       const hits = raycaster.intersectObjects(fanGroup.children, true);
       document.body.style.cursor = hits.length > 0 ? 'pointer' : 'default';
     });
 
-    window.addEventListener('click', (e) => {
+    window.addEventListener('pointerdown', (e) => {
+      updatePointerFromClient(e.clientX, e.clientY);
       const clickVec = new THREE.Vector2(
         (e.clientX / window.innerWidth) * 2 - 1,
         -(e.clientY / window.innerHeight) * 2 + 1
@@ -384,7 +460,7 @@
 
       // Anima cada livro individualmente
       bookInstances.forEach((book, i) => {
-        const cfg = layouts[i];
+        const cfg = activeLayouts[i];
         const isActive = i === activeIndex;
 
         const goalY = (isActive ? 0.06 : cfg.y) + Math.sin(t * 1.6 + i) * 0.015;
@@ -409,8 +485,9 @@
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      applyResponsiveLayout();
     });
 
     animate();
