@@ -5,7 +5,7 @@
 export const SCENE_CONFIG = {
   modelPath: './assets/livros_catalogo.glb',
   backgroundColor: 0xe9ecf1,
-  scale: 6.2, // Ajusta se precisares de maior ou menor proximidade na câmara
+  scale: 6.2,
 
   camera: {
     fov: 34,
@@ -21,7 +21,7 @@ export const SCENE_CONFIG = {
  * - Mesh_0.003
  */
 export const BOOKS_CONFIG = {
-  Mesh_0.001: {
+  'Mesh_0.001': {
     id: 'Mesh_0.001',
     category: 'Educação Básica',
     title: 'Coleção Fundamental',
@@ -40,7 +40,7 @@ export const BOOKS_CONFIG = {
     coverTexture: null
   },
 
-  Mesh_0.002: {
+  'Mesh_0.002': {
     id: 'Mesh_0.002',
     category: 'Destaque Editorial',
     title: 'Ensino Superior & Pós',
@@ -59,7 +59,7 @@ export const BOOKS_CONFIG = {
     coverTexture: null
   },
 
-  Mesh_0.003: {
+  'Mesh_0.003': {
     id: 'Mesh_0.003',
     category: 'Inovação & Prática',
     title: 'Soluções Digitais',
