@@ -3,7 +3,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { SCENE_CONFIG, BOOKS_CONFIG } from './config.js';
 
-// Elementos de UI
 const container = document.getElementById('canvas-container');
 const loaderEl = document.getElementById('loader');
 const tooltipEl = document.getElementById('hoverTooltip');
@@ -24,7 +23,6 @@ const menuToggleEl = document.getElementById('menuToggle');
 const menuOverlayEl = document.getElementById('menuOverlay');
 const menuCloseEl = document.getElementById('menuClose');
 
-// Cena, Câmera e Renderer
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(
@@ -52,7 +50,6 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.06;
 container.appendChild(renderer.domElement);
 
-// Controles suaves (mouse + toque)
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
@@ -67,7 +64,6 @@ controls.target.set(
   SCENE_CONFIG.camera.target.z
 );
 
-// Iluminação limpa de estúdio editorial
 const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd8dee9, 0.95);
 scene.add(hemiLight);
 
@@ -90,7 +86,6 @@ const rimLight = new THREE.DirectionalLight(0xe6eefc, 0.55);
 rimLight.position.set(-4, 2.5, -3.5);
 scene.add(rimLight);
 
-// Plano invisível para receber sombra sutil no chão
 const shadowFloor = new THREE.Mesh(
   new THREE.PlaneGeometry(18, 18),
   new THREE.ShadowMaterial({ opacity: 0.14 })
@@ -100,11 +95,10 @@ shadowFloor.position.y = -1.18;
 shadowFloor.receiveShadow = true;
 scene.add(shadowFloor);
 
-// Grupo raiz dos livros e controle de interação
 const booksRoot = new THREE.Group();
 scene.add(booksRoot);
 
-const bookEntries = []; // { id, node, config, basePos, baseRot, targetLift, currentLift }
+const bookEntries = [];
 const interactiveMeshes = [];
 let hoveredBook = null;
 let selectedBook = null;
@@ -115,9 +109,6 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2(-999, -999);
 const textureLoader = new THREE.TextureLoader();
 
-/**
- * Aplica cor/textura provisória diferenciando os 3 livros enquanto o .glb tem apenas o miolo.
- */
 function configureBookMaterial(mesh, config) {
   const materialParams = {
     color: new THREE.Color(config.placeholderColor),
@@ -139,9 +130,6 @@ function configureBookMaterial(mesh, config) {
   mesh.receiveShadow = true;
 }
 
-/**
- * Carrega o arquivo .glb e posiciona os 3 nós na composição em leque.
- */
 function loadBooksModel() {
   const gltfLoader = new GLTFLoader();
 
@@ -149,6 +137,8 @@ function loadBooksModel() {
     SCENE_CONFIG.modelPath,
     (gltf) => {
       const root = gltf.scene;
+      root.scale.setScalar(SCENE_CONFIG.scale);
+      booksRoot.add(root);
 
       Object.entries(BOOKS_CONFIG).forEach(([nodeName, cfg], index) => {
         const node = root.getObjectByName(nodeName);
@@ -156,13 +146,6 @@ function loadBooksModel() {
           console.warn(`Nó não encontrado no .glb: "${nodeName}"`);
           return;
         }
-
-        // Clona/re-parenta para o grupo controlado pela cena
-        booksRoot.add(node);
-
-        node.scale.setScalar(SCENE_CONFIG.scale);
-        node.position.set(cfg.layout.position.x, cfg.layout.position.y, cfg.layout.position.z);
-        node.rotation.set(cfg.layout.rotation.x, cfg.layout.rotation.y, cfg.layout.rotation.z);
 
         node.userData.bookId = cfg.id;
 
@@ -195,9 +178,6 @@ function loadBooksModel() {
   );
 }
 
-/**
- * Abre/fecha a gaveta com os detalhes do material selecionado.
- */
 function openBookDetails(bookId) {
   const entry = bookEntries.find((b) => b.id === bookId);
   if (!entry) return;
@@ -243,7 +223,6 @@ function resetCameraView() {
   controls.update();
 }
 
-// Eventos de ponteiro (Hover + Clique sem conflitar com arraste)
 function updatePointer(event) {
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
@@ -304,7 +283,6 @@ renderer.domElement.addEventListener('pointerleave', () => {
   tooltipEl.classList.remove('is-visible');
 });
 
-// UI: Drawer & Menu
 drawerCloseEl.addEventListener('click', closeBookDetails);
 backdropEl.addEventListener('click', closeBookDetails);
 drawerCtaEl.addEventListener('click', () => {
@@ -338,7 +316,6 @@ menuOverlayEl.querySelectorAll('a').forEach((link) => {
   });
 });
 
-// Responsividade
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
@@ -346,7 +323,6 @@ window.addEventListener('resize', () => {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 });
 
-// Loop de animação (Idle float + destaque no hover/seleção)
 const clock = new THREE.Clock();
 
 function animate() {
@@ -356,15 +332,14 @@ function animate() {
   bookEntries.forEach((entry) => {
     const isHovered = hoveredBook && hoveredBook.id === entry.id;
     const isSelected = selectedBook && selectedBook.id === entry.id;
-    const targetLift = isHovered || isSelected ? 0.22 : 0;
+    const targetLift = isHovered || isSelected ? 0.18 : 0;
 
     entry.currentLift += (targetLift - entry.currentLift) * 0.1;
 
-    const floatY = Math.sin(elapsed * 1.1 + entry.phase) * 0.045;
-    const tiltZ = Math.sin(elapsed * 0.75 + entry.phase) * 0.015;
+    const floatY = Math.sin(elapsed * 1.1 + entry.phase) * 0.03;
+    const tiltZ = Math.sin(elapsed * 0.75 + entry.phase) * 0.01;
 
     entry.node.position.y = entry.basePos.y + floatY + entry.currentLift;
-    entry.node.position.z = entry.basePos.z + entry.currentLift * 0.65;
     entry.node.rotation.z = entry.baseRot.z + tiltZ;
   });
 
