@@ -5,7 +5,7 @@
 export const SCENE_CONFIG = {
   modelPath: './assets/livros_catalogo.glb',
   backgroundColor: 0xe9ecf1,
-  scale: 6.2, // Escala visual dos livros (~0.206 × 0.018 × 0.274m no Blender)
+  scale: 6.2, // Ajusta se precisares de maior ou menor proximidade na câmara
 
   camera: {
     fov: 34,
@@ -15,15 +15,14 @@ export const SCENE_CONFIG = {
 };
 
 /**
- * Mapeamento exato pelos nomes dos nós pais no `.glb`:
- * - Livro_Catalogo_1
- * - Livro_Catalogo_2
- * - Livro_Catalogo_3
+ * Mapeamento exato pelos nomes dos objetos no Outliner do Blender:
+ * - Mesh_0.001
+ * - Mesh_0.002
+ * - Mesh_0.003
  */
 export const BOOKS_CONFIG = {
-  Livro_Catalogo_1: {
-    id: 'Livro_Catalogo_1',
-    meshName: 'Livro_Catalogo_1_Miolo',
+  Mesh_0.001: {
+    id: 'Mesh_0.001',
     category: 'Educação Básica',
     title: 'Coleção Fundamental',
     subtitle: 'Conteúdo estruturado com linguagem clara e atualizada',
@@ -35,22 +34,14 @@ export const BOOKS_CONFIG = {
       Segmento: 'Anos Finais / Médio',
       Edição: '2026'
     },
-    // Cor provisória enquanto o .glb tem apenas o miolo
     placeholderColor: '#004691',
     roughness: 0.62,
     metalness: 0.04,
-    // Quando tiver a textura final da capa, informe o caminho aqui (ex: './assets/capa_1.jpg')
-    coverTexture: null,
-    // Composição em leque (livro esquerdo, levemente recuado e inclinado)
-    layout: {
-      position: { x: -1.35, y: -0.14, z: -0.35 },
-      rotation: { x: Math.PI / 2 - 0.14, y: 0.28, z: -0.22 }
-    }
+    coverTexture: null
   },
 
-  Livro_Catalogo_2: {
-    id: 'Livro_Catalogo_2',
-    meshName: 'Livro_Catalogo_2_Miolo',
+  Mesh_0.002: {
+    id: 'Mesh_0.002',
     category: 'Destaque Editorial',
     title: 'Ensino Superior & Pós',
     subtitle: 'Obras de referência para formação acadêmica e profissional',
@@ -65,17 +56,11 @@ export const BOOKS_CONFIG = {
     placeholderColor: '#1660b8',
     roughness: 0.58,
     metalness: 0.05,
-    coverTexture: null,
-    // Composição em leque (livro central em destaque à frente/acima)
-    layout: {
-      position: { x: 0, y: 0.16, z: 0.28 },
-      rotation: { x: Math.PI / 2 - 0.08, y: 0.0, z: 0.0 }
-    }
+    coverTexture: null
   },
 
-  Livro_Catalogo_3: {
-    id: 'Livro_Catalogo_3',
-    meshName: 'Livro_Catalogo_3_Miolo',
+  Mesh_0.003: {
+    id: 'Mesh_0.003',
     category: 'Inovação & Prática',
     title: 'Soluções Digitais',
     subtitle: 'Experiências híbridas conectadas ao ecossistema IESDE',
@@ -90,11 +75,6 @@ export const BOOKS_CONFIG = {
     placeholderColor: '#0f2b4c',
     roughness: 0.64,
     metalness: 0.06,
-    coverTexture: null,
-    // Composição em leque (livro direito, levemente recuado e inclinado)
-    layout: {
-      position: { x: 1.35, y: -0.14, z: -0.35 },
-      rotation: { x: Math.PI / 2 - 0.14, y: -0.28, z: 0.22 }
-    }
+    coverTexture: null
   }
 };
