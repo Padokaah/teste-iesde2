@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>IESDE — Nossos Materiais</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Import Map para Three.js + Addons (sem build step / pronto para GitHub Pages) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Fundo editorial com grade de pontinhos -->
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Cabeçalho -->
+  <header class="topbar">
+    <a href="#top" class="brand" aria-label="IESDE Início">IESDE</a>
+    <button id="menuToggle" class="menu-btn" type="button" aria-expanded="false" aria-controls="menuOverlay">
+      MENU
+    </button>
+  </header>
+
+  <!-- Título central -->
+  <main class="stage" id="top">
+    <div class="hero-title-wrap">
+      <h1 class="hero-title">NOSSOS<br />MATERIAIS</h1>
+    </div>
+
+    <!-- Canvas 3D -->
+    <div id="canvas-container" class="canvas-container" aria-label="Visualização 3D interativa dos materiais do IESDE"></div>
+
+    <!-- Dica discreta de interação -->
+    <p class="hint">Arraste para girar · Clique em um material para explorar</p>
+
+    <!-- Tooltip flutuante no Hover -->
+    <div id="hoverTooltip" class="hover-tooltip" role="tooltip" aria-hidden="true">
+      <span class="tooltip-tag" id="tooltipTag"></span>
+      <strong class="tooltip-title" id="tooltipTitle"></strong>
+    </div>
+  </main>
+
+  <!-- Gaveta / Painel lateral de detalhes do livro selecionado -->
+  <aside id="detailDrawer" class="detail-drawer" aria-hidden="true" aria-labelledby="drawerTitle">
+    <div class="drawer-header">
+      <span id="drawerCategory" class="drawer-tag"></span>
+      <button id="drawerClose" class="icon-close" type="button" aria-label="Fechar detalhes">✕</button>
+    </div>
+    <h2 id="drawerTitle" class="drawer-title"></h2>
+    <p id="drawerSubtitle" class="drawer-subtitle"></p>
+    <p id="drawerDescription" class="drawer-description"></p>
+
+    <dl class="drawer-meta" id="drawerMeta"></dl>
+
+    <div class="drawer-actions">
+      <button id="drawerCta" class="btn-primary" type="button">Ver amostra do material</button>
+    </div>
+  </aside>
+  <div id="drawerBackdrop" class="backdrop" aria-hidden="true"></div>
+
+  <!-- Overlay de Navegação (MENU) -->
+  <nav id="menuOverlay" class="menu-overlay" aria-hidden="true">
+    <div class="menu-panel">
+      <div class="menu-panel-header">
+        <span class="brand">IESDE</span>
+        <button id="menuClose" class="menu-btn" type="button">FECHAR</button>
+      </div>
+      <ul class="menu-links">
+        <li><a href="#top" data-select-book="Livro_Catalogo_1">01 · Coleção Fundamental</a></li>
+        <li><a href="#top" data-select-book="Livro_Catalogo_2">02 · Ensino Superior &amp; Pós</a></li>
+        <li><a href="#top" data-select-book="Livro_Catalogo_3">03 · Soluções Digitais</a></li>
+        <li><a href="#top" data-reset-view="true">↺ Resetar visualização 3D</a></li>
+      </ul>
+      <p class="menu-footer">Catálogo editorial interativo · IESDE Brasil</p>
+    </div>
+  </nav>
+
+  <!-- Indicador de carregamento -->
+  <div id="loader" class="loader">
+    <div class="loader-spinner"></div>
+    <span>Carregando materiais 3D...</span>
+  </div>
+
+  <script type="module" src="./scene.js"></script>
+</body>
+</html>
